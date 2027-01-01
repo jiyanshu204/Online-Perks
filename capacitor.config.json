@@ -1,0 +1,6 @@
+{
+  "appId": "in.onlineperks.app",
+  "appName": "Online Perks",
+  "webDir": ".",
+  "server": {"androidScheme": "https"}
+}

@@ -1,0 +1,6 @@
+// Copy this file to config.js and fill in the public project URL and anon/publishable key.
+// NEVER put a Supabase service_role key or payment secret in frontend code.
+window.OP_CONFIG = {
+  supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
+  supabaseAnonKey: 'YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY'
+};
