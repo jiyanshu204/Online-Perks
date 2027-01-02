@@ -229,9 +229,7 @@ async function checkAdmin() {
   document.body.classList.toggle('is-admin', isAdmin);
   $('#admin').classList.toggle('hidden', !isAdmin);
 }
-if (isAdmin) {
-  await renderAdminOffers();
-}
+
 async function init() {
   if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey && window.supabase) {
     sb = window.supabase.createClient(
