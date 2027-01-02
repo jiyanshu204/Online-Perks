@@ -177,6 +177,7 @@ async function renderAdminOffers() {
     });
   });
 }
+
 function openAuth(mode = 'login') {
   authMode = mode;
 
@@ -213,7 +214,7 @@ function updateAccount() {
   }
 }
 
-async function checkAdmin() {   isAdmin = false;    if (sb && session?.user) {     const { data, error } = await sb       .from('profiles')       .select('role')       .eq('id', session.user.id)       .maybeSingle();      isAdmin = !error && data?.role === 'admin';   }    document.body.classList.toggle('is-admin', isAdmin);   $('#admin').classList.toggle('hidden', !isAdmin);    if (isAdmin) {     await renderAdminOffers();   } }   isAdmin = false;    if (sb && session?.user) {     const { data, error } = await sb       .from('profiles')       .select('role')       .eq('id', session.user.id)       .maybeSingle();      isAdmin = !error && data?.role === 'admin';   }    document.body.classList.toggle('is-admin', isAdmin);   $('#admin').classList.toggle('hidden', !isAdmin);    if (isAdmin) {     await renderAdminOffers();   } }
+async function checkAdmin() {
   isAdmin = false;
 
   if (sb && session?.user) {
@@ -223,11 +224,23 @@ async function checkAdmin() {   isAdmin = false;    if (sb && session?.user) {  
       .eq('id', session.user.id)
       .maybeSingle();
 
-    isAdmin = !error && data?.role === 'admin';
+    if (error) {
+      console.error('Admin check failed:', error);
+    } else {
+      isAdmin = data?.role === 'admin';
+    }
   }
 
   document.body.classList.toggle('is-admin', isAdmin);
-  $('#admin').classList.toggle('hidden', !isAdmin);
+
+  const adminSection = $('#admin');
+  if (adminSection) {
+    adminSection.classList.toggle('hidden', !isAdmin);
+  }
+
+  if (isAdmin) {
+    await renderAdminOffers();
+  }
 }
 
 async function init() {
