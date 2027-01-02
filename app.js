@@ -125,6 +125,58 @@ async function loadOffers() {
   renderOffers();
 }
 
+async function renderAdminOffers() {
+  if (!isAdmin || !sb) return;
+
+  let list = document.querySelector('#adminOfferList');
+
+  if (!list) {
+    list = document.createElement('div');
+    list.id = 'adminOfferList';
+    $('#adminOfferForm').insertAdjacentElement('afterend', list);
+  }
+
+  const { data, error } = await sb
+    .from('offers')
+    .select('id, title, status')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  list.innerHTML = (data || []).map(offer => `
+    <div class="admin-offer-row">
+      <span>${escapeHtml(offer.title)} (${escapeHtml(offer.status)})</span>
+      <button type="button" class="small-btn"
+        data-delete-offer="${offer.id}">Delete</button>
+    </div>
+  `).join('') || 'No offers found.';
+
+  list.querySelectorAll('[data-delete-offer]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!confirm('Delete this offer permanently?')) return;
+
+      button.disabled = true;
+
+      const { error } = await sb
+        .from('offers')
+        .delete()
+        .eq('id', button.dataset.deleteOffer);
+
+      if (error) {
+        toast('Delete failed: ' + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      toast('Offer deleted!');
+      await loadOffers();
+      await renderAdminOffers();
+    });
+  });
+}
 function openAuth(mode = 'login') {
   authMode = mode;
 
@@ -177,7 +229,9 @@ async function checkAdmin() {
   document.body.classList.toggle('is-admin', isAdmin);
   $('#admin').classList.toggle('hidden', !isAdmin);
 }
-
+if (isAdmin) {
+  await renderAdminOffers();
+}
 async function init() {
   if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey && window.supabase) {
     sb = window.supabase.createClient(
